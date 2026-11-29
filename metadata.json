@@ -1,0 +1,6 @@
+{
+  "name": "Sanskar Campus 3D",
+  "description": "Interactive 3D architectural visualization of Sanskar Educational Group campus in Ghaziabad, India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
