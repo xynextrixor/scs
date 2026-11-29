@@ -34,10 +34,10 @@ export function HostelBlocks({
   const bodyH = floorH * floors;
   const plinthH = 0.75;
 
-  // Courtyard Hostel dimensions
-  const cw = 28;
-  const cd = 23;
-  const wingT = 6.2;
+  // Courtyard Hostel dimensions at (-58, 52)
+  const cw = 24;
+  const cd = 20;
+  const wingT = 5.4;
 
   return (
     <group
@@ -170,11 +170,11 @@ export function HostelBlocks({
         ))}
       </group>
 
-      {/* === 2. WEST LINEAR STEPPED HOSTEL WING (Left Flank along Southwest Avenue) === */}
+      {/* === 2. WEST LINEAR STEPPED HOSTEL WING at (-75, 28) along West Road === */}
       <group position={westWingPosition} rotation={[0, rotationY, 0]}>
         <BuildingPlinth
-          width={13.5}
-          depth={38}
+          width={9.2}
+          depth={34.8}
           height={plinthH}
           stepsFront={false}
           materials={materials}
@@ -187,53 +187,53 @@ export function HostelBlocks({
           castShadow
           receiveShadow
         >
-          <boxGeometry args={[12.4, bodyH, 36.5]} />
+          <boxGeometry args={[8.4, bodyH, 33.8]} />
         </mesh>
 
-        {/* Projecting Staircase & Balcony Bays (matching the blueprint's stepped profile) */}
-        {[-12, 0, 12].map((bz) => (
+        {/* Projecting Staircase & Balcony Bays on West (-X) outer flank away from West Road */}
+        {[-11, 0, 11].map((bz) => (
           <mesh
             key={bz}
-            position={[6.8, plinthH + bodyH / 2, bz]}
+            position={[-4.9, plinthH + bodyH / 2, bz]}
             material={materials.sandstone}
             castShadow
             receiveShadow
           >
-            <boxGeometry args={[2.2, bodyH + 0.6, 6.2]} />
+            <boxGeometry args={[1.8, bodyH + 0.6, 5.6]} />
           </mesh>
         ))}
 
         {/* East-facing (Cricket Ground view) and West-facing dorm windows */}
         <FacadeWindowBand
-          width={32}
+          width={29}
           floorCount={floors}
           floorHeight={floorH}
           baseY={plinthH}
-          zOffset={6.25}
+          zOffset={4.25}
           facing="right"
-          mullionCount={10}
-          chajjaDepth={0.55}
+          mullionCount={9}
+          chajjaDepth={0.5}
           materials={materials}
         />
         <FacadeWindowBand
-          width={32}
+          width={29}
           floorCount={floors}
           floorHeight={floorH}
           baseY={plinthH}
-          zOffset={6.25}
+          zOffset={4.25}
           facing="left"
-          mullionCount={10}
-          chajjaDepth={0.55}
+          mullionCount={9}
+          chajjaDepth={0.5}
           materials={materials}
         />
 
         <RooftopParapetAndUtilities
-          width={12.4}
-          depth={36.5}
+          width={8.4}
+          depth={33.8}
           roofY={plinthH + bodyH}
           materials={materials}
           hasSolar
-          mumtyOffset={[0, -6]}
+          mumtyOffset={[0, -5]}
         />
       </group>
     </group>

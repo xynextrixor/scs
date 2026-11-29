@@ -24,8 +24,8 @@ export function PharmacyCourtyardBlock({
   materials,
   onSelect,
 }: PharmacyCourtyardBlockProps) {
-  const outer = 23.6;
-  const wingT = 6.2; // Thickness of each of the 4 perimeter wings (inner court = 11.2 x 11.2)
+  const outer = 30;
+  const wingT = 7.4; // Thickness of each of the 4 perimeter wings (inner court = 15.2 x 15.2)
   const plinthH = 0.75;
   const floorH = 3.6;
   const floors = 3;

@@ -31,61 +31,61 @@ export function WorkshopLabsBlock({
     >
       {/* Concrete workshop yard apron */}
       <mesh position={[0, 0.16, 0]} material={materials.concreteLight} receiveShadow>
-        <boxGeometry args={[21, 0.32, 16]} />
+        <boxGeometry args={[16.8, 0.32, 12.2]} />
       </mesh>
 
       {/* Main High-Bay Workshop Hall */}
       <mesh
-        position={[0, 3.2, -0.8]}
+        position={[0, 3.2, -0.2]}
         material={materials.stuccoStoneGrey}
         castShadow
         receiveShadow
       >
-        <boxGeometry args={[17.5, 5.8, 11.8]} />
+        <boxGeometry args={[15.0, 5.8, 10.4]} />
       </mesh>
 
       {/* Terracotta industrial dado stripe */}
-      <mesh position={[0, 1.15, -0.8]} material={materials.terracotta} castShadow receiveShadow>
-        <boxGeometry args={[17.7, 1.4, 12.0]} />
+      <mesh position={[0, 1.15, -0.2]} material={materials.terracotta} castShadow receiveShadow>
+        <boxGeometry args={[15.2, 1.4, 10.6]} />
       </mesh>
 
       {/* Sloped Industrial Steel Roof Decks */}
       <mesh
-        position={[0, 6.65, -3.5]}
+        position={[0, 6.65, -2.7]}
         rotation={[-0.22, 0, 0]}
         material={materials.metalCharcoal}
         castShadow
         receiveShadow
       >
-        <boxGeometry args={[18.8, 0.24, 6.8]} />
+        <boxGeometry args={[16.2, 0.24, 6.0]} />
       </mesh>
       <mesh
-        position={[0, 6.65, 1.9]}
+        position={[0, 6.65, 2.3]}
         rotation={[0.22, 0, 0]}
         material={materials.metalCharcoal}
         castShadow
         receiveShadow
       >
-        <boxGeometry args={[18.8, 0.24, 6.8]} />
+        <boxGeometry args={[16.2, 0.24, 6.0]} />
       </mesh>
 
       {/* Rooftop Ventilation Ridge */}
-      <mesh position={[0, 7.55, -0.8]} material={materials.concreteLight} castShadow receiveShadow>
-        <boxGeometry args={[16.5, 0.55, 1.2]} />
+      <mesh position={[0, 7.55, -0.2]} material={materials.concreteLight} castShadow receiveShadow>
+        <boxGeometry args={[14.2, 0.55, 1.2]} />
       </mesh>
 
       {/* High Clerestory Workshop Windows with Dark Metal Frames */}
-      <group position={[0, 4.9, 5.14]}>
+      <group position={[0, 4.9, 5.04]}>
         <mesh material={materials.glassAtrium} receiveShadow>
-          <boxGeometry args={[14.5, 1.15, 0.12]} />
+          <boxGeometry args={[12.4, 1.15, 0.12]} />
         </mesh>
         <mesh position={[0, 0.62, 0.05]} material={materials.metalCharcoal} castShadow>
-          <boxGeometry args={[14.8, 0.12, 0.22]} />
+          <boxGeometry args={[12.7, 0.12, 0.22]} />
         </mesh>
         <mesh position={[0, -0.62, 0.05]} material={materials.metalCharcoal} castShadow>
-          <boxGeometry args={[14.8, 0.12, 0.22]} />
+          <boxGeometry args={[12.7, 0.12, 0.22]} />
         </mesh>
-        {[-7.3, -3.65, 0, 3.65, 7.3].map((mx) => (
+        {[-6.2, -3.1, 0, 3.1, 6.2].map((mx) => (
           <mesh key={mx} position={[mx, 0, 0.05]} material={materials.metalCharcoal} castShadow>
             <boxGeometry args={[0.14, 1.28, 0.2]} />
           </mesh>
@@ -93,13 +93,13 @@ export function WorkshopLabsBlock({
       </group>
 
       {/* Dual Industrial Roll-Up Bay Shutters (flanking the center walk-in door) */}
-      {[-5.5, 5.5].map((bx) => (
-        <group key={bx} position={[bx, 2.0, 5.14]}>
+      {[-4.7, 4.7].map((bx) => (
+        <group key={bx} position={[bx, 2.0, 5.04]}>
           <mesh material={materials.concreteDark} castShadow receiveShadow>
-            <boxGeometry args={[3.8, 3.6, 0.14]} />
+            <boxGeometry args={[3.3, 3.6, 0.14]} />
           </mesh>
           <mesh position={[0, 1.85, 0.06]} material={materials.metalCharcoal} castShadow>
-            <boxGeometry args={[4.05, 0.14, 0.24]} />
+            <boxGeometry args={[3.55, 0.14, 0.24]} />
           </mesh>
         </group>
       ))}
@@ -108,9 +108,9 @@ export function WorkshopLabsBlock({
       <FasciaSignPlaque
         title="WORKSHOP & LABS"
         subtitle="MECHANICAL & FABRICATION BAY"
-        width={7.8}
+        width={7.4}
         height={1.0}
-        position={[0, 4.2, 5.28]}
+        position={[0, 4.2, 5.2]}
         bgColor="#1e293b"
         accentColor="#d97706"
       />

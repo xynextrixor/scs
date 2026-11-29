@@ -29,10 +29,10 @@ export function AdminBlock({
   const floors = 4;
   const plinthH = 0.8;
   const bodyH = floorHeight * floors;
-  const totalW = 38;
-  const totalD = 18;
-  const wingW = 12;
-  const wingD = 16;
+  const totalW = 36;
+  const totalD = 16;
+  const wingW = 11;
+  const wingD = 14.5;
 
   return (
     <group
@@ -77,7 +77,7 @@ export function AdminBlock({
       </mesh>
 
       {/* Left & Right Symmetrical Administration & Library Wings */}
-      {[-13, 13].map((xPos) => (
+      {[-12.5, 12.5].map((xPos) => (
         <group key={xPos} position={[xPos, 0, 0.4]}>
           <mesh
             position={[0, plinthH + bodyH / 2, 0]}
@@ -186,7 +186,7 @@ export function AdminBlock({
       {/* Central Rooftop Skylight Lantern & Crown */}
       <group position={[0, plinthH + bodyH + 1.0, 0.3]}>
         <mesh position={[0, 0.7, 0]} material={materials.sandstone} castShadow>
-          <boxGeometry args={[16.8, 1.4, 17.6]} />
+          <boxGeometry args={[15.6, 1.4, 15.6]} />
         </mesh>
         <mesh position={[0, 1.95, 0]} material={materials.glassAtrium}>
           <boxGeometry args={[10.2, 1.3, 7.6]} />
@@ -197,24 +197,24 @@ export function AdminBlock({
       </group>
 
       {/* Wing Rooftops with parapets & solar arrays */}
-      <group position={[-13, 0, 0.4]}>
+      <group position={[-12.5, 0, 0.4]}>
         <RooftopParapetAndUtilities
           width={wingW}
           depth={wingD}
           roofY={plinthH + bodyH}
           materials={materials}
           hasSolar
-          mumtyOffset={[-1.8, -1.5]}
+          mumtyOffset={[-1.6, -1.2]}
         />
       </group>
-      <group position={[13, 0, 0.4]}>
+      <group position={[12.5, 0, 0.4]}>
         <RooftopParapetAndUtilities
           width={wingW}
           depth={wingD}
           roofY={plinthH + bodyH}
           materials={materials}
           hasSolar
-          mumtyOffset={[1.8, -1.5]}
+          mumtyOffset={[1.6, -1.2]}
         />
       </group>
     </group>

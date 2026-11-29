@@ -14,9 +14,9 @@ interface BuildingBlockProps {
 }
 
 /**
- * Pharmacy & Management Block
- * 3-storey laboratory & management block positioned between Architecture & Planning
- * and the Pharmacy Square Courtyard Block, facing its front parking bay (+Z).
+ * Pharmacy & Management Block (Mid-East Standalone Rectangular Block)
+ * Exact dimensions: width = 24, depth = 32, positioned at (52, -4), rotated -28°.
+ * West-facing arrival portico overlooks the Northeast Branch Road connecting to Central Roundabout.
  */
 export function PharmacyBlock({
   position,
@@ -28,8 +28,8 @@ export function PharmacyBlock({
   const floors = 3;
   const plinthH = 0.75;
   const bodyH = floorHeight * floors;
-  const width = 22;
-  const depth = 17;
+  const width = 24;
+  const depth = 32;
 
   return (
     <group
@@ -45,12 +45,24 @@ export function PharmacyBlock({
         width={width}
         depth={depth}
         height={plinthH}
-        stepsFront
-        stepsWidth={8.5}
+        stepsFront={false}
         materials={materials}
       />
 
-      {/* Main laboratory & management block */}
+      {/* West-facing arrival steps toward Northeast Branch Road (-X) */}
+      {[0, 1, 2].map((i) => (
+        <mesh
+          key={`w-step-${i}`}
+          position={[-width / 2 - 0.65 - i * 0.45, (plinthH / 3) * (3 - i) - plinthH / 6, 0]}
+          material={materials.concreteLight}
+          receiveShadow
+          castShadow
+        >
+          <boxGeometry args={[0.5, plinthH / 3, 9.2 + i * 0.5]} />
+        </mesh>
+      ))}
+
+      {/* Main 24 x 32 laboratory & management block */}
       <mesh
         position={[0, plinthH + bodyH / 2, 0]}
         material={materials.stuccoWarmWhite}
@@ -60,16 +72,17 @@ export function PharmacyBlock({
         <boxGeometry args={[width, bodyH, depth]} />
       </mesh>
 
-      {/* Recessed central core bay in cool stone-grey stucco */}
+      {/* Recessed central core bay in cool stone-grey stucco on West (-X) facade */}
       <mesh
-        position={[0, plinthH + bodyH / 2 + 0.35, depth / 2 + 0.26]}
+        position={[-width / 2 - 0.26, plinthH + bodyH / 2 + 0.35, 0]}
         material={materials.stuccoStoneGrey}
         castShadow
+        receiveShadow
       >
-        <boxGeometry args={[7.8, bodyH + 0.7, 0.95]} />
+        <boxGeometry args={[0.95, bodyH + 0.7, 9.2]} />
       </mesh>
-      <mesh position={[0, plinthH + bodyH / 2 + 0.3, depth / 2 + 0.8]}>
-        <boxGeometry args={[5.4, bodyH - 1.2, 0.16]} />
+      <mesh position={[-width / 2 - 0.8, plinthH + bodyH / 2 + 0.3, 0]}>
+        <boxGeometry args={[0.16, bodyH - 1.2, 6.4]} />
         <primitive object={materials.glassAtrium} attach="material" />
       </mesh>
 
@@ -80,21 +93,22 @@ export function PharmacyBlock({
           position={[0, plinthH + lvl * floorHeight - 0.15, 0]}
           material={materials.concreteLight}
           castShadow
+          receiveShadow
         >
           <boxGeometry args={[width + 0.95, 0.26, depth + 0.95]} />
         </mesh>
       ))}
 
-      {/* Front (South) left & right lab window bays */}
-      {[-7.2, 7.2].map((xOff) => (
-        <group key={xOff} position={[xOff, 0, 0]}>
+      {/* West (-X) flank window bays */}
+      {[-9.6, 9.6].map((zOff) => (
+        <group key={zOff} position={[0, 0, zOff]}>
           <FacadeWindowBand
-            width={5.6}
+            width={8.2}
             floorCount={floors}
             floorHeight={floorHeight}
             baseY={plinthH}
-            zOffset={depth / 2 + 0.05}
-            facing="front"
+            zOffset={width / 2 + 0.05}
+            facing="left"
             mullionCount={3}
             chajjaDepth={0.5}
             materials={materials}
@@ -102,30 +116,7 @@ export function PharmacyBlock({
         </group>
       ))}
 
-      {/* Back (North) full laboratory daylight facade */}
-      <FacadeWindowBand
-        width={width - 3.6}
-        floorCount={floors}
-        floorHeight={floorHeight}
-        baseY={plinthH}
-        zOffset={depth / 2 + 0.05}
-        facing="back"
-        mullionCount={6}
-        chajjaDepth={0.5}
-        materials={materials}
-      />
-
-      {/* Side windows */}
-      <FacadeWindowBand
-        width={depth - 4.4}
-        floorCount={floors}
-        floorHeight={floorHeight}
-        baseY={plinthH}
-        zOffset={width / 2 + 0.05}
-        facing="left"
-        mullionCount={3}
-        materials={materials}
-      />
+      {/* East (+X) full laboratory daylight facade */}
       <FacadeWindowBand
         width={depth - 4.4}
         floorCount={floors}
@@ -133,25 +124,48 @@ export function PharmacyBlock({
         baseY={plinthH}
         zOffset={width / 2 + 0.05}
         facing="right"
-        mullionCount={3}
+        mullionCount={7}
+        chajjaDepth={0.5}
         materials={materials}
       />
 
-      {/* Shaded front arrival portico */}
-      <group position={[0, plinthH, depth / 2 + 1.8]}>
-        <mesh position={[0, 3.85, 0]} material={materials.sandstone} castShadow>
-          <boxGeometry args={[9.4, 0.52, 3.4]} />
+      {/* North & South end facades */}
+      <FacadeWindowBand
+        width={width - 4.4}
+        floorCount={floors}
+        floorHeight={floorHeight}
+        baseY={plinthH}
+        zOffset={depth / 2 + 0.05}
+        facing="front"
+        mullionCount={5}
+        materials={materials}
+      />
+      <FacadeWindowBand
+        width={width - 4.4}
+        floorCount={floors}
+        floorHeight={floorHeight}
+        baseY={plinthH}
+        zOffset={depth / 2 + 0.05}
+        facing="back"
+        mullionCount={5}
+        materials={materials}
+      />
+
+      {/* Shaded West Arrival Portico facing Northeast Branch Road (-X) */}
+      <group position={[-width / 2 - 1.8, plinthH, 0]} rotation={[0, -Math.PI / 2, 0]}>
+        <mesh position={[0, 3.85, 0]} material={materials.sandstone} castShadow receiveShadow>
+          <boxGeometry args={[10.4, 0.52, 3.4]} />
         </mesh>
-        {[-3.9, 3.9].map((cx) => (
-          <mesh key={cx} position={[cx, 1.9, 1.15]} material={materials.sandstone} castShadow>
+        {[-4.2, 4.2].map((cx) => (
+          <mesh key={cx} position={[cx, 1.9, 1.15]} material={materials.sandstone} castShadow receiveShadow>
             <boxGeometry args={[0.5, 3.8, 0.5]} />
           </mesh>
         ))}
         <FasciaSignPlaque
           title="PHARMACY & MANAGEMENT"
           subtitle="SANSKAR COLLEGE OF PHARMACY"
-          width={8.8}
-          height={1.1}
+          width={9.6}
+          height={1.15}
           position={[0, 4.65, 1.62]}
           bgColor="#1b3042"
           accentColor="#0d9488"
@@ -159,7 +173,7 @@ export function PharmacyBlock({
       </group>
 
       {/* Rooftop fume-hood exhaust stacks */}
-      <group position={[6.5, plinthH + bodyH + 1.1, -2]}>
+      <group position={[6.5, plinthH + bodyH + 1.1, -6]}>
         {[-1.2, 0, 1.2].map((sx) => (
           <mesh key={sx} position={[sx, 0, 0]} material={materials.metalCharcoal} castShadow>
             <cylinderGeometry args={[0.24, 0.3, 2.0, 10]} />
@@ -173,7 +187,7 @@ export function PharmacyBlock({
         roofY={plinthH + bodyH}
         materials={materials}
         hasSolar
-        mumtyOffset={[-5.5, -2.5]}
+        mumtyOffset={[-4.5, 4.5]}
       />
     </group>
   );

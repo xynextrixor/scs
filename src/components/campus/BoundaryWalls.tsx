@@ -15,30 +15,31 @@ interface WallSegmentDef {
 }
 
 /**
- * Angled perimeter boundary walls tracing the SEG campus site polygon:
- * - Northern highway frontage along N.H. 24 with Main Gate opening at X=[-63..-39]
- * - Northeast workshop & east academic perimeter
- * - Southeast exhibition & engineering perimeter
- * - South hostel & sports ground perimeter
- * - West open park boundary returning to N.H. 24
+ * Diagonal perimeter boundary walls tracing the exact SEG campus polygon:
+ * - Northern highway frontage running parallel to diagonal N.H. 24 (-120,-45) -> (20,-105),
+ *   with a clean opening for Main Gate at (-45, -72)
+ * - Northeast & East academic perimeter wrapping Workshop, Architecture, Pharmacy & Courtyard Wing
+ * - Southeast & South perimeter wrapping Exhibition Ground, Engineering Loop & Hostel Block
+ * - West perimeter wrapping Hostel West Wing & Northwest orchard back to N.H. 24
  */
 const WALL_SEGMENTS: WallSegmentDef[] = [
-  // North-West highway frontage (West corner -> West flank of Main Gate)
-  { x1: -138, z1: -71.2, x2: -64, z2: -83.8, isFrontage: true },
-  // North-East highway frontage (East flank of Main Gate -> East of Workshop)
-  { x1: -38, z1: -88.2, x2: 36, z2: -100.8, isFrontage: true },
+  // North-West highway frontage (West corner -> West flank of Main Gate at (-45, -72))
+  { x1: -120, z1: -40.5, x2: -56.5, z2: -67.7, isFrontage: true },
+  // North-East highway frontage (East flank of Main Gate -> past Main Parking & Workshop)
+  { x1: -34.2, z1: -77.3, x2: 18, z2: -99.6, isFrontage: true },
   // Northeast boundary wrapping behind Workshop & Architecture / Pharmacy blocks
-  { x1: 36, z1: -100.8, x2: 44, z2: -62 },
-  { x1: 44, z1: -62, x2: 124, z2: -14 },
-  // Southeast boundary behind Pharmacy Courtyard & Exhibition Ground
-  { x1: 124, z1: -14, x2: 80, z2: 84 },
-  // South boundary past Engineering & Hostel Courtyard
-  { x1: 80, z1: 84, x2: -12, z2: 102 },
-  { x1: -12, z1: 102, x2: -94, z2: 96 },
-  // Southwest boundary behind Hostel West Wing
-  { x1: -94, z1: 96, x2: -134, z2: 52 },
-  // West Open Park perimeter returning to N.H. 24
-  { x1: -134, z1: 52, x2: -138, z2: -71.2 },
+  { x1: 18, z1: -99.6, x2: 28, z2: -62 },
+  { x1: 28, z1: -62, x2: 108, z2: -10 },
+  // East & Southeast boundary behind Pharmacy Courtyard Wing & Exhibition Ground
+  { x1: 108, z1: -10, x2: 106, z2: 34 },
+  { x1: 106, z1: 34, x2: 72, z2: 68 },
+  // South boundary past Exhibition Ground, South Engineering Loop & Hostel Courtyard
+  { x1: 72, z1: 68, x2: 34, z2: 90 },
+  { x1: 34, z1: 90, x2: -24, z2: 86 },
+  { x1: -24, z1: 86, x2: -76, z2: 76 },
+  // Southwest & West boundary behind Hostel West Wing & Open Park
+  { x1: -76, z1: 76, x2: -98, z2: 42 },
+  { x1: -98, z1: 42, x2: -120, z2: -40.5 },
 ];
 
 export function BoundaryWalls({ materials }: BoundaryWallsProps) {

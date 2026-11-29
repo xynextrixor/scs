@@ -1,13 +1,19 @@
 import { useEffect, useMemo } from 'react';
 import {
+  HIGHWAY_END,
+  HIGHWAY_ROT_Y,
+  HIGHWAY_START,
+} from '../../data/campusLayout';
+import {
   createAsphaltTexture,
   createGrassTexture,
   createSurroundingSoilTexture,
 } from '../../utils/proceduralMaterials';
 
 /**
- * Extended Ghaziabad terrain + landscaped SEG campus plot + angled N.H. 24 Highway
- * running ENE along the northern perimeter directly past the Main Gate.
+ * Extended Ghaziabad terrain + landscaped SEG campus plot + exact diagonal N.H. 24 Highway
+ * running from (-120, -45) to (20, -105) (extended seamlessly across the horizon)
+ * directly past the Main Gate at (-45, -72).
  */
 export function CampusTerrain() {
   const textures = useMemo(() => {
@@ -26,6 +32,14 @@ export function CampusTerrain() {
     };
   }, [textures]);
 
+  // Midpoint of exact highway segment (-120, -45) -> (20, -105) is (-50, -75)
+  // Offset slightly perpendicular-north by 3.6 units so its southern carriageway shoulder
+  // meets the Main Gate arch cleanly at (-45, -72) with zero overlap.
+  const midX = (HIGHWAY_START[0] + HIGHWAY_END[0]) / 2;
+  const midZ = (HIGHWAY_START[1] + HIGHWAY_END[1]) / 2;
+  const perpNorthX = -Math.sin(HIGHWAY_ROT_Y) * 3.6;
+  const perpNorthZ = -Math.cos(HIGHWAY_ROT_Y) * 3.6;
+
   return (
     <group name="campus-terrain">
       {/* Extended Indo-Gangetic plain horizon ground */}
@@ -38,9 +52,9 @@ export function CampusTerrain() {
         />
       </mesh>
 
-      {/* Main Manicured Campus Lawn Base covering the full SEG blueprint site */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-6, 0, 4]} receiveShadow>
-        <planeGeometry args={[286, 212]} />
+      {/* Main Manicured Campus Lawn Base covering the full diagonal SEG site */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-4, 0, 0]} receiveShadow>
+        <planeGeometry args={[286, 224]} />
         <meshStandardMaterial
           map={textures.campusGrass}
           roughness={0.94}
@@ -48,11 +62,14 @@ export function CampusTerrain() {
         />
       </mesh>
 
-      {/* N.H. 24 (HIGHWAY) along Northern Campus Edge — rising slightly ENE (+0.17 rad) */}
-      <group position={[-51, 0.02, -101]} rotation={[0, 0.17, 0]}>
+      {/* Diagonal N.H. 24 (HIGHWAY) running through (-120, -45) -> (20, -105) */}
+      <group
+        position={[midX + perpNorthX, 0.02, midZ + perpNorthZ]}
+        rotation={[0, HIGHWAY_ROT_Y, 0]}
+      >
         {/* Dual-carriageway highway asphalt deck */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[580, 18]} />
+          <planeGeometry args={[520, 12.6]} />
           <meshStandardMaterial
             map={textures.highwayAsphalt}
             roughness={0.86}
@@ -63,36 +80,40 @@ export function CampusTerrain() {
         </mesh>
 
         {/* Raised highway central concrete median divider */}
-        <mesh position={[0, 0.14, 0]} receiveShadow>
-          <boxGeometry args={[580, 0.28, 1.4]} />
+        <mesh position={[0, 0.14, 0]} castShadow receiveShadow>
+          <boxGeometry args={[520, 0.28, 1.1]} />
           <meshStandardMaterial color="#b9b5ad" roughness={0.88} />
         </mesh>
 
         {/* White lane dashed markings on Eastbound & Westbound carriageways */}
-        {[-4.8, 4.8].map((laneZ) =>
-          Array.from({ length: 42 }, (_, i) => (
+        {[-3.4, 3.4].map((laneZ) =>
+          Array.from({ length: 38 }, (_, i) => (
             <mesh
               key={`nh-${laneZ}-${i}`}
               rotation={[-Math.PI / 2, 0, 0]}
-              position={[-246 + i * 12, 0.025, laneZ]}
+              position={[-222 + i * 12, 0.025, laneZ]}
             >
-              <planeGeometry args={[5.2, 0.22]} />
+              <planeGeometry args={[5.0, 0.2]} />
               <meshStandardMaterial color="#f8fafc" roughness={0.7} />
             </mesh>
           )),
         )}
 
         {/* Solid edge shoulder lines */}
-        {[-8.4, 8.4].map((edgeZ) => (
-          <mesh key={`edge-${edgeZ}`} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.024, edgeZ]}>
-            <planeGeometry args={[580, 0.24]} />
+        {[-5.9, 5.9].map((edgeZ) => (
+          <mesh
+            key={`edge-${edgeZ}`}
+            rotation={[-Math.PI / 2, 0, 0]}
+            position={[0, 0.024, edgeZ]}
+          >
+            <planeGeometry args={[520, 0.22]} />
             <meshStandardMaterial color="#e2e8f0" roughness={0.75} />
           </mesh>
         ))}
 
-        {/* Flared asphalt service apron connecting N.H. 24 directly into Main Gate */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 11.5]} receiveShadow>
-          <planeGeometry args={[24, 9.5]} />
+        {/* Flared asphalt service apron connecting N.H. 24 directly into Main Gate (-45, -72) */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[3.2, 0.012, 8.2]} receiveShadow>
+          <planeGeometry args={[20, 7.6]} />
           <meshStandardMaterial
             map={textures.highwayAsphalt}
             roughness={0.86}

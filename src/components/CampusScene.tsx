@@ -34,7 +34,10 @@ import { RoadsAndPathways } from './campus/RoadsAndPathways';
 import { SportsPlayground } from './campus/SportsPlayground';
 import { StreetlightsAndSigns } from './campus/StreetlightsAndSigns';
 import { StudentCharacter } from './campus/StudentCharacter';
-import { CampusLabels } from './CampusLabels';
+import {
+  CampusLabelProjector,
+  CampusLabelsOverlay,
+} from './CampusLabels';
 import {
   BuildingInteriorScene,
   getInteriorColliders,
@@ -68,10 +71,10 @@ interface CampusSceneProps {
 }
 
 const EXTERIOR_BOUNDS = {
-  minX: -135,
-  maxX: 122,
+  minX: -120,
+  maxX: 112,
   minZ: -95,
-  maxZ: 100,
+  maxZ: 92,
 };
 
 function CampusContent({
@@ -270,13 +273,6 @@ function CampusContent({
         onNearbyPortalChange={onNearbyPortalChange}
         onAutoActivateWalk={onAutoActivateWalk}
       />
-
-      {/* Interactive 3D Building Labels */}
-      <CampusLabels
-        visible={showLabels}
-        selectedZoneId={selectedZoneId}
-        onSelectZone={(id) => onSelectZone(id)}
-      />
     </group>
   );
 }
@@ -284,6 +280,7 @@ function CampusContent({
 export function CampusScene(props: CampusSceneProps) {
   const isSoftwareGl = useMemo(() => detectSoftwareWebGL(), []);
   const [contextLost, setContextLost] = useState(false);
+  const labelItemRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   if (contextLost) {
     return (
@@ -354,7 +351,17 @@ export function CampusScene(props: CampusSceneProps) {
           isSoftwareGl={isSoftwareGl}
         />
         <CampusContent {...props} isSoftwareGl={isSoftwareGl} />
+        <CampusLabelProjector
+          active={props.showLabels && !isInterior}
+          itemRefs={labelItemRefs}
+        />
       </Canvas>
+      <CampusLabelsOverlay
+        visible={props.showLabels && !isInterior}
+        selectedZoneId={props.selectedZoneId}
+        onSelectZone={(id) => props.onSelectZone(id)}
+        itemRefs={labelItemRefs}
+      />
     </div>
   );
 }

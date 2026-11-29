@@ -1,10 +1,11 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import {
-  GRID_ORIGIN_X,
-  GRID_ORIGIN_Z,
-  GRID_ROT_Y,
+  CAMPUS_ROT_Y,
+  HIGHWAY_ROT_Y,
   LANDMARK_POSITIONS,
+  localToWorld,
+  ROAD_NODES,
 } from '../../data/campusLayout';
 import {
   createAsphaltTexture,
@@ -50,7 +51,7 @@ function AsphaltSegment({
   const midZ = (z1 + z2) / 2;
   const rotY = -Math.atan2(dz, dx);
 
-  const dashCount = dashed ? Math.max(1, Math.floor((length - 6) / 9)) : 0;
+  const dashCount = dashed ? Math.max(1, Math.floor((length - 8) / 8.5)) : 0;
 
   return (
     <group position={[midX, 0, midZ]} rotation={[0, rotY, 0]}>
@@ -78,14 +79,14 @@ function AsphaltSegment({
         ))}
       {dashed &&
         Array.from({ length: dashCount }, (_, i) => {
-          const xPos = -((dashCount - 1) * 9) / 2 + i * 9;
+          const xPos = -((dashCount - 1) * 8.5) / 2 + i * 8.5;
           return (
             <mesh
               key={i}
               rotation={[-Math.PI / 2, 0, 0]}
               position={[xPos, y + 0.018, 0]}
             >
-              <planeGeometry args={[4.2, 0.18]} />
+              <planeGeometry args={[4.0, 0.18]} />
               <meshStandardMaterial color="#f1f5f9" roughness={0.68} />
             </mesh>
           );
@@ -95,29 +96,30 @@ function AsphaltSegment({
 }
 
 /**
- * Interlocking paver pedestrian walkway bordered by raised concrete curbs
- * for crisp ground-level architectural depth.
+ * Interlocking sandstone paver pedestrian walkway with raised concrete curbs
+ * aligned directly in front of each diagonal building's entrance portal.
  */
 function CurbedPathway({
   position,
+  rotationY,
   width,
   depth,
   paverMap,
   curbMaterial,
 }: {
   position: [number, number, number];
+  rotationY: number;
   width: number;
   depth: number;
   paverMap: THREE.CanvasTexture;
   curbMaterial: SharedCampusMaterials['concreteLight'];
 }) {
   return (
-    <group position={position}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.058, 0]} receiveShadow>
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.056, 0]} receiveShadow>
         <planeGeometry args={[width, depth]} />
         <meshStandardMaterial map={paverMap} roughness={0.84} metalness={0.03} />
       </mesh>
-      {/* Left & Right Raised Concrete Curbs along walkway edges */}
       {[-width / 2 - 0.14, width / 2 + 0.14].map((kx) => (
         <mesh
           key={kx}
@@ -126,7 +128,7 @@ function CurbedPathway({
           castShadow
           receiveShadow
         >
-          <boxGeometry args={[0.28, 0.18, depth + 0.2]} />
+          <boxGeometry args={[0.28, 0.18, depth + 0.15]} />
         </mesh>
       ))}
     </group>
@@ -134,17 +136,21 @@ function CurbedPathway({
 }
 
 /**
- * Exact SEG Campus Road Network matching the architectural blueprint:
- * Every road, roundabout, and walkway uses procedural CanvasTexture maps
- * with raised concrete curbs casting & receiving real-time shadows.
+ * Exact Diagonal SEG Campus Road Network matching the satellite photo & sketch blueprint:
+ * 1. Main Gate (-45,-72) -> Roundabout 1 (-42,-45) + East spur to Main Parking & Workshop
+ * 2. West Road: Roundabout 1 (-42,-45) -> (-72, 42) along the west flank of Sports Ground
+ * 3. Central Diagonal Boulevard: Roundabout 1 (-42,-45) -> Central Roundabout (5, 8)
+ * 4. Northeast Branch Road: (-42,-45) -> top of Central Lawn/Gazebo (0,-32) -> (22,-25) -> (55, 22)
+ *    plus scenic loop leg from (22,-25) back to Central Roundabout (5, 8)
+ * 5. South Engineering Loop: (5,8) -> (-18,68) -> (28,79) -> (45,19.2) and (5,8) -> (55,22)
  */
 export function RoadsAndPathways({ materials }: RoadsAndPathwaysProps) {
   const textures = useMemo(() => {
     return {
-      asphaltSpine: createAsphaltTexture(20, 1),
+      asphaltSpine: createAsphaltTexture(14, 1),
       asphaltRoad: createAsphaltTexture(8, 1),
       asphaltRoundabout: createAsphaltTexture(3, 3),
-      paver: createPaverTexture(8, 8),
+      paver: createPaverTexture(5, 5),
     };
   }, []);
 
@@ -157,327 +163,355 @@ export function RoadsAndPathways({ materials }: RoadsAndPathwaysProps) {
     };
   }, [textures]);
 
-  const r1 = LANDMARK_POSITIONS.roundabout1;
+  const r1 = ROAD_NODES.roundabout1;
+  const cr = ROAD_NODES.centralRoundabout;
   const roadY = 0.04;
+
+  // Curbed paver entrance plazas positioned flush outside each enterable building doorway
+  const walkways = useMemo(() => {
+    return [
+      // Admin & Library north arrival court
+      {
+        pos: localToWorld(LANDMARK_POSITIONS.adminLibrary, CAMPUS_ROT_Y, 0, 0, -11.5),
+        rotY: CAMPUS_ROT_Y,
+        w: 11,
+        d: 7.2,
+      },
+      // College of Engineering south arrival court
+      {
+        pos: localToWorld(LANDMARK_POSITIONS.engineering, CAMPUS_ROT_Y, 0, 0, 11.4),
+        rotY: CAMPUS_ROT_Y,
+        w: 11,
+        d: 7.0,
+      },
+      // Architecture & Planning south entry walkway
+      {
+        pos: localToWorld(LANDMARK_POSITIONS.architecture, CAMPUS_ROT_Y, 0, 0, 10.6),
+        rotY: CAMPUS_ROT_Y,
+        w: 8.4,
+        d: 7.0,
+      },
+      // Pharmacy & Management west entry walkway toward Northeast Branch Road
+      {
+        pos: localToWorld(LANDMARK_POSITIONS.pharmacyMgmt, CAMPUS_ROT_Y, -15.4, 0, 0),
+        rotY: CAMPUS_ROT_Y + Math.PI / 2,
+        w: 9.0,
+        d: 6.8,
+      },
+      // Pharmacy Courtyard Wing south entry court overlooking Exhibition Ground
+      {
+        pos: localToWorld(LANDMARK_POSITIONS.pharmacyCourtyard, CAMPUS_ROT_Y, 0, 0, 18.4),
+        rotY: CAMPUS_ROT_Y,
+        w: 9.5,
+        d: 7.0,
+      },
+      // Hostel Courtyard north entrance walk
+      {
+        pos: localToWorld(LANDMARK_POSITIONS.hostelCourtyard, CAMPUS_ROT_Y, 0, 0, -13.4),
+        rotY: CAMPUS_ROT_Y,
+        w: 9.2,
+        d: 6.8,
+      },
+      // Workshop & Labs south service walkway
+      {
+        pos: localToWorld(LANDMARK_POSITIONS.workshop, HIGHWAY_ROT_Y, 0, 0, 8.2),
+        rotY: HIGHWAY_ROT_Y,
+        w: 8.0,
+        d: 6.2,
+      },
+      // Central Lawn Gazebo Café south garden walk
+      {
+        pos: localToWorld(LANDMARK_POSITIONS.centralLawn, CAMPUS_ROT_Y, 0, 0, 8.6),
+        rotY: CAMPUS_ROT_Y,
+        w: 4.4,
+        d: 7.6,
+      },
+    ];
+  }, []);
 
   return (
     <group name="campus-roads-and-pathways">
-      {/* === 1. MAIN GATE ENTRANCE BOULEVARD (Main Gate [-51, -86] -> Roundabout 1) === */}
+      {/* === 1. ENTRANCE ROAD: Main Gate (-45, -72) -> Roundabout 1 (-42, -45) === */}
       <AsphaltSegment
-        x1={-51}
-        z1={-89}
+        x1={ROAD_NODES.mainGate[0]}
+        z1={ROAD_NODES.mainGate[1] - 2}
         x2={r1[0]}
-        z2={r1[2]}
-        width={10.4}
-        y={roadY + 0.002}
+        z2={r1[1]}
+        width={8.8}
+        y={roadY + 0.004}
         dashed
         asphaltMap={textures.asphaltRoad}
         kerbMaterial={materials.concreteLight}
       />
 
-      {/* Entrance Branch Eastward into North Parking & Workshop & Labs */}
+      {/* Entrance East Spur -> Main Parking (-28, -76) & Workshop (-10, -78) */}
       <AsphaltSegment
-        x1={-49}
-        z1={-69}
-        x2={-18}
+        x1={-43.8}
+        z1={-63}
+        x2={-26}
         z2={-67}
-        width={6.4}
+        width={5.8}
+        y={roadY + 0.001}
+        asphaltMap={textures.asphaltRoad}
+        kerbMaterial={materials.concreteLight}
+      />
+      <AsphaltSegment
+        x1={-26}
+        z1={-67}
+        x2={-8}
+        z2={-69}
+        width={5.4}
+        y={roadY + 0.001}
+        asphaltMap={textures.asphaltRoad}
+        kerbMaterial={materials.concreteLight}
+      />
+
+      {/* === 2. WEST ROAD: Roundabout 1 (-42, -45) -> (-72, 42) === */}
+      <AsphaltSegment
+        x1={r1[0]}
+        z1={r1[1]}
+        x2={ROAD_NODES.westRoadEnd[0]}
+        z2={ROAD_NODES.westRoadEnd[1]}
+        width={6.8}
+        y={roadY + 0.003}
+        dashed
+        asphaltMap={textures.asphaltSpine}
+        kerbMaterial={materials.concreteLight}
+      />
+      {/* Hostel Access Spur from West Road end (-72, 42) toward Hostel Courtyard (-58, 52) */}
+      <AsphaltSegment
+        x1={ROAD_NODES.westRoadEnd[0]}
+        z1={ROAD_NODES.westRoadEnd[1]}
+        x2={-52}
+        z2={37}
+        width={5.4}
         y={roadY}
         asphaltMap={textures.asphaltRoad}
         kerbMaterial={materials.concreteLight}
       />
       <AsphaltSegment
-        x1={-18}
-        z1={-67}
-        x2={16}
-        z2={-62}
-        width={5.8}
+        x1={ROAD_NODES.westRoadEnd[0]}
+        z1={ROAD_NODES.westRoadEnd[1]}
+        x2={-78}
+        z2={58}
+        width={5.4}
         y={roadY}
         asphaltMap={textures.asphaltRoad}
         kerbMaterial={materials.concreteLight}
       />
 
-      {/* === 2. ROTATED MASTERPLAN CAMPUS ROAD GRID === */}
-      <group position={[GRID_ORIGIN_X, 0, GRID_ORIGIN_Z]} rotation={[0, GRID_ROT_Y, 0]}>
-        {/* Main Diagonal Spine Boulevard (v = 0, u = -62 .. +98) */}
-        <mesh
-          rotation={[-Math.PI / 2, 0, 0]}
-          position={[18, roadY + 0.004, 0]}
-          receiveShadow
-        >
-          <planeGeometry args={[162, 9.2]} />
-          <meshStandardMaterial
-            map={textures.asphaltSpine}
-            roughness={0.86}
-            metalness={0.04}
-            polygonOffset
-            polygonOffsetFactor={-1}
-          />
-        </mesh>
-        {/* Spine Road Raised Concrete Curbs */}
-        {[-4.78, 4.78].map((kz) => (
+      {/* === 3. CENTRAL DIAGONAL BOULEVARD: Roundabout 1 (-42, -45) -> Central Roundabout (5, 8) === */}
+      <AsphaltSegment
+        x1={r1[0]}
+        z1={r1[1]}
+        x2={cr[0]}
+        z2={cr[1]}
+        width={8.4}
+        y={roadY + 0.005}
+        dashed
+        asphaltMap={textures.asphaltSpine}
+        kerbMaterial={materials.concreteLight}
+      />
+
+      {/* === 4. NORTHEAST BRANCH ROAD: (-42, -45) -> top of Gazebo (0,-32) -> (22,-25) -> (55, 22) === */}
+      <AsphaltSegment
+        x1={r1[0]}
+        z1={r1[1]}
+        x2={ROAD_NODES.neApex[0]}
+        z2={ROAD_NODES.neApex[1]}
+        width={6.4}
+        y={roadY + 0.002}
+        asphaltMap={textures.asphaltRoad}
+        kerbMaterial={materials.concreteLight}
+      />
+      <AsphaltSegment
+        x1={ROAD_NODES.neApex[0]}
+        z1={ROAD_NODES.neApex[1]}
+        x2={ROAD_NODES.neTurn[0]}
+        z2={ROAD_NODES.neTurn[1]}
+        width={6.4}
+        y={roadY + 0.002}
+        asphaltMap={textures.asphaltRoad}
+        kerbMaterial={materials.concreteLight}
+      />
+      <AsphaltSegment
+        x1={ROAD_NODES.neTurn[0]}
+        z1={ROAD_NODES.neTurn[1]}
+        x2={ROAD_NODES.eastJunction[0]}
+        z2={ROAD_NODES.eastJunction[1]}
+        width={6.6}
+        y={roadY + 0.003}
+        dashed
+        asphaltMap={textures.asphaltSpine}
+        kerbMaterial={materials.concreteLight}
+      />
+      {/* Scenic Central Lawn East Connector: (22, -25) -> Central Roundabout (5, 8) */}
+      <AsphaltSegment
+        x1={ROAD_NODES.neTurn[0]}
+        z1={ROAD_NODES.neTurn[1]}
+        x2={cr[0]}
+        z2={cr[1]}
+        width={5.8}
+        y={roadY + 0.001}
+        asphaltMap={textures.asphaltRoad}
+        kerbMaterial={materials.concreteLight}
+      />
+      {/* Smooth Asphalt Corner Caps at Road Elbows */}
+      {[ROAD_NODES.neApex, ROAD_NODES.neTurn, ROAD_NODES.eastJunction, ROAD_NODES.southWestCorner, ROAD_NODES.southEastCorner].map(
+        ([cx, cz], idx) => (
           <mesh
-            key={`sp-k-${kz}`}
-            position={[18, 0.1, kz]}
-            material={materials.concreteLight}
-            castShadow
+            key={`elbow-${idx}`}
+            rotation={[-Math.PI / 2, 0, 0]}
+            position={[cx, roadY + 0.006, cz]}
             receiveShadow
           >
-            <boxGeometry args={[160, 0.2, 0.36]} />
-          </mesh>
-        ))}
-        {/* Spine Road Dashed Centerline */}
-        {Array.from({ length: 16 }, (_, i) => {
-          const u = -50 + i * 9.5;
-          if (Math.abs(u) < 12) return null;
-          return (
-            <mesh
-              key={`sp-d-${i}`}
-              rotation={[-Math.PI / 2, 0, 0]}
-              position={[u, roadY + 0.022, 0]}
-            >
-              <planeGeometry args={[4.4, 0.18]} />
-              <meshStandardMaterial color="#f1f5f9" roughness={0.68} />
-            </mesh>
-          );
-        })}
-
-        {/* === ROUNDABOUT 1 (u = -62, v = 0) === */}
-        <group position={[-62, 0, 0]}>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, roadY + 0.01, 0]} receiveShadow>
-            <circleGeometry args={[10.4, 36]} />
+            <circleGeometry args={[3.9, 24]} />
             <meshStandardMaterial
               map={textures.asphaltRoundabout}
               roughness={0.87}
               metalness={0.04}
             />
           </mesh>
-          <mesh position={[0, 0.22, 0]} material={materials.sandstone} castShadow receiveShadow>
-            <cylinderGeometry args={[4.6, 4.8, 0.44, 32]} />
-          </mesh>
-          <mesh position={[0, 0.46, 0]} receiveShadow>
-            <cylinderGeometry args={[4.15, 4.15, 0.08, 32]} />
-            <meshStandardMaterial color="#518440" roughness={0.95} />
-          </mesh>
-          <mesh position={[0, 0.9, 0]} material={materials.stuccoWarmWhite} castShadow receiveShadow>
-            <cylinderGeometry args={[1.2, 1.5, 0.85, 16]} />
-          </mesh>
-          <mesh position={[0, 1.55, 0]} castShadow receiveShadow>
-            <sphereGeometry args={[1.05, 14, 12]} />
-            <meshStandardMaterial color="#3f7334" roughness={0.9} />
-          </mesh>
-        </group>
+        ),
+      )}
 
-        {/* === CENTRAL ROUNDABOUT (u = 0, v = 0) === */}
-        <group position={[0, 0, 0]}>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, roadY + 0.012, 0]} receiveShadow>
-            <circleGeometry args={[11.2, 36]} />
-            <meshStandardMaterial
-              map={textures.asphaltRoundabout}
-              roughness={0.87}
-              metalness={0.04}
-            />
-          </mesh>
-          <mesh position={[0, 0.24, 0]} material={materials.sandstone} castShadow receiveShadow>
-            <cylinderGeometry args={[4.8, 5.0, 0.48, 32]} />
-          </mesh>
-          <mesh position={[0, 0.5, 0]} receiveShadow>
-            <cylinderGeometry args={[4.3, 4.3, 0.08, 32]} />
-            <meshStandardMaterial color="#518440" roughness={0.95} />
-          </mesh>
-          <mesh position={[0, 1.15, 0]} material={materials.stuccoWarmWhite} castShadow receiveShadow>
-            <cylinderGeometry args={[1.1, 1.4, 1.3, 16]} />
-          </mesh>
-          <mesh position={[0, 7.2, 0]} material={materials.metalCharcoal} castShadow>
-            <cylinderGeometry args={[0.07, 0.12, 12.0, 12]} />
-          </mesh>
-          <group position={[1.1, 12.2, 0]}>
-            <mesh position={[0, 0.4, 0]} castShadow>
-              <boxGeometry args={[2.2, 0.36, 0.04]} />
-              <meshStandardMaterial color="#ea580c" roughness={0.75} />
-            </mesh>
-            <mesh position={[0, 0, 0]} castShadow>
-              <boxGeometry args={[2.2, 0.36, 0.04]} />
-              <meshStandardMaterial color="#f8fafc" roughness={0.75} />
-            </mesh>
-            <mesh position={[0, -0.4, 0]} castShadow>
-              <boxGeometry args={[2.2, 0.36, 0.04]} />
-              <meshStandardMaterial color="#15803d" roughness={0.75} />
-            </mesh>
-          </group>
-        </group>
+      {/* === 5. SOUTH ENGINEERING LOOP === */}
+      {/* West Leg: Central Roundabout (5, 8) -> (-18, 68) */}
+      <AsphaltSegment
+        x1={cr[0]}
+        z1={cr[1]}
+        x2={ROAD_NODES.southWestCorner[0]}
+        z2={ROAD_NODES.southWestCorner[1]}
+        width={6.8}
+        y={roadY + 0.004}
+        dashed
+        asphaltMap={textures.asphaltSpine}
+        kerbMaterial={materials.concreteLight}
+      />
+      {/* North/East Spine Leg: Central Roundabout (5, 8) -> (55, 22) */}
+      <AsphaltSegment
+        x1={cr[0]}
+        z1={cr[1]}
+        x2={ROAD_NODES.eastJunction[0]}
+        z2={ROAD_NODES.eastJunction[1]}
+        width={7.4}
+        y={roadY + 0.004}
+        dashed
+        asphaltMap={textures.asphaltSpine}
+        kerbMaterial={materials.concreteLight}
+      />
+      {/* South Closing Leg: (-18, 68) -> (28, 79) */}
+      <AsphaltSegment
+        x1={ROAD_NODES.southWestCorner[0]}
+        z1={ROAD_NODES.southWestCorner[1]}
+        x2={ROAD_NODES.southEastCorner[0]}
+        z2={ROAD_NODES.southEastCorner[1]}
+        width={6.4}
+        y={roadY + 0.002}
+        asphaltMap={textures.asphaltRoad}
+        kerbMaterial={materials.concreteLight}
+      />
+      {/* East Engineering Leg: (45, 19.2) -> (28, 79) separating Engineering & Exhibition Ground */}
+      <AsphaltSegment
+        x1={ROAD_NODES.engEastTop[0]}
+        z1={ROAD_NODES.engEastTop[1]}
+        x2={ROAD_NODES.southEastCorner[0]}
+        z2={ROAD_NODES.southEastCorner[1]}
+        width={6.4}
+        y={roadY + 0.002}
+        asphaltMap={textures.asphaltRoad}
+        kerbMaterial={materials.concreteLight}
+      />
+      {/* East Service Spur from (55, 22) to Pharmacy Courtyard North Parking */}
+      <AsphaltSegment
+        x1={ROAD_NODES.eastJunction[0]}
+        z1={ROAD_NODES.eastJunction[1]}
+        x2={84}
+        z2={-2}
+        width={5.2}
+        y={roadY}
+        kerbs={false}
+        asphaltMap={textures.asphaltRoad}
+        kerbMaterial={materials.concreteLight}
+      />
 
-        {/* === NORTH SCENIC LOOP ROAD AROUND CENTRAL LAWN / GAZEBO === */}
-        <AsphaltSegment
-          x1={-59}
-          z1={-6}
-          x2={-54}
-          z2={-33}
-          width={6.2}
-          y={roadY}
-          asphaltMap={textures.asphaltRoad}
-          kerbMaterial={materials.concreteLight}
-        />
-        <AsphaltSegment
-          x1={-54}
-          z1={-33}
-          x2={-4}
-          z2={-33}
-          width={6.2}
-          y={roadY + 0.002}
-          asphaltMap={textures.asphaltRoad}
-          kerbMaterial={materials.concreteLight}
-        />
-        <AsphaltSegment
-          x1={-4}
-          z1={-33}
-          x2={-2}
-          z2={-6}
-          width={6.2}
-          y={roadY}
-          asphaltMap={textures.asphaltRoad}
-          kerbMaterial={materials.concreteLight}
-        />
-
-        {/* === SOUTHWEST HOSTEL & SPORTS AVENUE === */}
-        <AsphaltSegment
-          x1={-64}
-          z1={6}
-          x2={-64}
-          z2={58}
-          width={7.4}
-          y={roadY + 0.002}
-          dashed
-          asphaltMap={textures.asphaltRoad}
-          kerbMaterial={materials.concreteLight}
-        />
-        <AsphaltSegment
-          x1={-64}
-          z1={57}
-          x2={-38}
-          z2={60}
-          width={6.0}
-          y={roadY}
-          asphaltMap={textures.asphaltRoad}
-          kerbMaterial={materials.concreteLight}
-        />
-        <AsphaltSegment
-          x1={-64}
-          z1={57}
-          x2={-78}
-          z2={78}
-          width={5.6}
-          y={roadY}
-          asphaltMap={textures.asphaltRoad}
-          kerbMaterial={materials.concreteLight}
-        />
-
-        {/* === ADMIN & ENGINEERING PERIMETER ROAD LOOP === */}
-        <AsphaltSegment
-          x1={-3}
-          z1={8}
-          x2={-3}
-          z2={65}
-          width={7.6}
-          y={roadY + 0.003}
-          dashed
-          asphaltMap={textures.asphaltRoad}
-          kerbMaterial={materials.concreteLight}
-        />
-        <AsphaltSegment
-          x1={-3}
-          z1={65}
-          x2={56}
-          z2={65}
-          width={7.0}
-          y={roadY + 0.002}
-          asphaltMap={textures.asphaltRoad}
-          kerbMaterial={materials.concreteLight}
-        />
-        <AsphaltSegment
-          x1={56}
-          z1={4}
-          x2={56}
-          z2={65}
-          width={7.0}
-          y={roadY + 0.002}
-          asphaltMap={textures.asphaltRoad}
-          kerbMaterial={materials.concreteLight}
-        />
-        <AsphaltSegment
-          x1={98}
-          z1={0}
-          x2={98}
-          z2={-36}
-          width={6.2}
-          y={roadY}
-          asphaltMap={textures.asphaltRoad}
-          kerbMaterial={materials.concreteLight}
-        />
-
-        {/* === CURBED INTERLOCKING SANDSTONE PEDESTRIAN WALKWAYS === */}
-        <CurbedPathway
-          position={[25, 0, 9]}
-          width={14}
-          depth={10}
-          paverMap={textures.paver}
-          curbMaterial={materials.concreteLight}
-        />
-        <CurbedPathway
-          position={[25, 0, 60.5]}
-          width={13}
-          depth={8.5}
-          paverMap={textures.paver}
-          curbMaterial={materials.concreteLight}
-        />
-        <CurbedPathway
-          position={[22, 0, -9]}
-          width={10}
-          depth={10}
-          paverMap={textures.paver}
-          curbMaterial={materials.concreteLight}
-        />
-        <CurbedPathway
-          position={[52, 0, -9.5]}
-          width={9.5}
-          depth={10.5}
-          paverMap={textures.paver}
-          curbMaterial={materials.concreteLight}
-        />
-        <CurbedPathway
-          position={[82, 0, -7.5]}
-          width={10}
-          depth={7.5}
-          paverMap={textures.paver}
-          curbMaterial={materials.concreteLight}
-        />
-        <CurbedPathway
-          position={[-30, 0, -11.5]}
-          width={4.4}
-          depth={14}
-          paverMap={textures.paver}
-          curbMaterial={materials.concreteLight}
-        />
-        <CurbedPathway
-          position={[-60, 0, 59.5]}
-          width={11}
-          depth={7.5}
-          paverMap={textures.paver}
-          curbMaterial={materials.concreteLight}
-        />
-
-        {/* Zebra Crossings near Central Roundabout */}
-        {[-12.5, 12.5].map((zx) => (
-          <group key={`zb-${zx}`} position={[zx, roadY + 0.024, 0]}>
-            {[-2.6, -1.3, 0, 1.3, 2.6].map((sz) => (
-              <mesh key={sz} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, sz]}>
-                <planeGeometry args={[2.2, 0.52]} />
-                <meshStandardMaterial color="#f8fafc" roughness={0.68} />
-              </mesh>
-            ))}
-          </group>
-        ))}
+      {/* === 6. ROUNDABOUT 1 (-42, -45) === */}
+      <group position={[r1[0], 0, r1[1]]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, roadY + 0.01, 0]} receiveShadow>
+          <circleGeometry args={[9.2, 36]} />
+          <meshStandardMaterial
+            map={textures.asphaltRoundabout}
+            roughness={0.87}
+            metalness={0.04}
+          />
+        </mesh>
+        <mesh position={[0, 0.22, 0]} material={materials.sandstone} castShadow receiveShadow>
+          <cylinderGeometry args={[4.1, 4.3, 0.44, 32]} />
+        </mesh>
+        <mesh position={[0, 0.46, 0]} receiveShadow>
+          <cylinderGeometry args={[3.7, 3.7, 0.08, 32]} />
+          <meshStandardMaterial color="#518440" roughness={0.95} />
+        </mesh>
+        <mesh position={[0, 0.9, 0]} material={materials.stuccoWarmWhite} castShadow receiveShadow>
+          <cylinderGeometry args={[1.1, 1.4, 0.85, 16]} />
+        </mesh>
+        <mesh position={[0, 1.55, 0]} castShadow receiveShadow>
+          <sphereGeometry args={[0.98, 14, 12]} />
+          <meshStandardMaterial color="#3f7334" roughness={0.9} />
+        </mesh>
       </group>
+
+      {/* === 7. CENTRAL ROUNDABOUT (5, 8) === */}
+      <group position={[cr[0], 0, cr[1]]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, roadY + 0.012, 0]} receiveShadow>
+          <circleGeometry args={[9.4, 36]} />
+          <meshStandardMaterial
+            map={textures.asphaltRoundabout}
+            roughness={0.87}
+            metalness={0.04}
+          />
+        </mesh>
+        <mesh position={[0, 0.24, 0]} material={materials.sandstone} castShadow receiveShadow>
+          <cylinderGeometry args={[4.2, 4.4, 0.48, 32]} />
+        </mesh>
+        <mesh position={[0, 0.5, 0]} receiveShadow>
+          <cylinderGeometry args={[3.75, 3.75, 0.08, 32]} />
+          <meshStandardMaterial color="#518440" roughness={0.95} />
+        </mesh>
+        <mesh position={[0, 1.15, 0]} material={materials.stuccoWarmWhite} castShadow receiveShadow>
+          <cylinderGeometry args={[1.05, 1.35, 1.3, 16]} />
+        </mesh>
+        <mesh position={[0, 7.2, 0]} material={materials.metalCharcoal} castShadow>
+          <cylinderGeometry args={[0.07, 0.12, 12.0, 12]} />
+        </mesh>
+        <group position={[1.1, 12.2, 0]}>
+          <mesh position={[0, 0.4, 0]} castShadow>
+            <boxGeometry args={[2.2, 0.36, 0.04]} />
+            <meshStandardMaterial color="#ea580c" roughness={0.75} />
+          </mesh>
+          <mesh position={[0, 0, 0]} castShadow>
+            <boxGeometry args={[2.2, 0.36, 0.04]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.75} />
+          </mesh>
+          <mesh position={[0, -0.4, 0]} castShadow>
+            <boxGeometry args={[2.2, 0.36, 0.04]} />
+            <meshStandardMaterial color="#15803d" roughness={0.75} />
+          </mesh>
+        </group>
+      </group>
+
+      {/* === 8. CURBED INTERLOCKING SANDSTONE ENTRANCE WALKWAYS === */}
+      {walkways.map((w, idx) => (
+        <CurbedPathway
+          key={`walk-${idx}`}
+          position={w.pos}
+          rotationY={w.rotY}
+          width={w.w}
+          depth={w.d}
+          paverMap={textures.paver}
+          curbMaterial={materials.concreteLight}
+        />
+      ))}
     </group>
   );
 }

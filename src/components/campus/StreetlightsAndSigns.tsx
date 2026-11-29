@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import {
-  GRID_ROT_Y,
-  gridToWorld,
+  CAMPUS_ROT_Y,
+  HIGHWAY_ROT_Y,
   STREETLIGHT_PLACEMENTS,
 } from '../../data/campusLayout';
 import {
@@ -66,7 +66,7 @@ function CampusSignTotem({
 }
 
 /**
- * Instanced composite modern campus streetlights along all blueprint avenues
+ * Instanced composite modern campus streetlights along all diagonal avenues
  * plus directional campus wayfinding totems at Main Gate, Roundabout 1, and Central Roundabout.
  */
 export function StreetlightsAndSigns({ materials }: StreetlightsAndSignsProps) {
@@ -114,9 +114,6 @@ export function StreetlightsAndSigns({ materials }: StreetlightsAndSignsProps) {
     });
   }, [count]);
 
-  const r1SignPos = useMemo(() => gridToWorld(-51, -8.5), []);
-  const centralSignPos = useMemo(() => gridToWorld(10.5, -8.5), []);
-
   return (
     <group name="campus-streetlights-and-signs">
       <instancedMesh
@@ -154,29 +151,29 @@ export function StreetlightsAndSigns({ materials }: StreetlightsAndSignsProps) {
 
       {/* Main Gate Approach Directory Totem */}
       <CampusSignTotem
-        position={[-43.2, 0, -76]}
-        rotationY={-0.35}
+        position={[-37.5, 0, -64.5]}
+        rotationY={HIGHWAY_ROT_Y - 0.35}
         heading="SANSKAR CAMPUS"
         lines={[
-          '↓ Roundabout 1 & Spine',
-          '→ Parking & Workshop',
-          '↓ Central Lawn / Gazebo',
-          '↓ Sports & Hostel Block',
-          '→ Engineering & Admin',
+          '↓ Roundabout 1 & Boulevard',
+          '→ Main Parking & Workshop',
+          '→ Central Lawn / Gazebo',
+          '↓ Sports Ground & Hostel',
+          '↘ Engineering & Admin',
         ]}
         materials={materials}
       />
 
       {/* Roundabout 1 Wayfinding Totem */}
       <CampusSignTotem
-        position={r1SignPos}
-        rotationY={GRID_ROT_Y}
+        position={[-31.5, 0, -49.5]}
+        rotationY={CAMPUS_ROT_Y}
         heading="ROUNDABOUT 1"
         lines={[
           '→ Central Lawn & Gazebo',
-          '↓ Cricket Ground & Stands',
-          '↓ Hostel · Student Living',
-          '→ Admin & Engineering',
+          '↙ Sports Ground & Cricket',
+          '↙ Hostel · Student Living',
+          '↘ Central Roundabout',
           '↑ Main Gate (N.H. 24)',
         ]}
         materials={materials}
@@ -184,15 +181,15 @@ export function StreetlightsAndSigns({ materials }: StreetlightsAndSignsProps) {
 
       {/* Central Roundabout Wayfinding Totem */}
       <CampusSignTotem
-        position={centralSignPos}
-        rotationY={GRID_ROT_Y}
+        position={[15.5, 0, 1.5]}
+        rotationY={CAMPUS_ROT_Y}
         heading="CENTRAL ROUNDABOUT"
         lines={[
           '↓ Administration & Library',
           '↓ College of Engineering',
-          '↑ Architecture & Planning',
+          '↗ Architecture & Planning',
           '→ Pharmacy & Courtyard',
-          '→ Exhibition Event Ground',
+          '↘ Exhibition Event Ground',
         ]}
         materials={materials}
       />

@@ -26,8 +26,8 @@ export function ArchitectureBlock({
 }: BuildingBlockProps) {
   const floorHeight = 3.65;
   const plinthH = 0.75;
-  const width = 24;
-  const depth = 18;
+  const width = 18;
+  const depth = 14;
   const lowerH = floorHeight * 2;
   const upperH = floorHeight;
 
@@ -62,64 +62,64 @@ export function ArchitectureBlock({
 
       {/* Stepped 2nd-floor cantilevered design studio box */}
       <mesh
-        position={[2.4, plinthH + lowerH + upperH / 2, -0.35]}
+        position={[1.8, plinthH + lowerH + upperH / 2, -0.3]}
         material={materials.stuccoWarmWhite}
         castShadow
         receiveShadow
       >
-        <boxGeometry args={[width - 4.8, upperH, depth - 1.2]} />
+        <boxGeometry args={[width - 3.6, upperH, depth - 1.2]} />
       </mesh>
 
-      {/* Signature Terracotta Jaali screen panels facing the Main Spine (+Z) */}
+      {/* Signature Terracotta Jaali screen panels facing the Northeast Road (+Z) */}
       <mesh
-        position={[-6.4, plinthH + lowerH / 2, depth / 2 + 0.3]}
+        position={[-4.8, plinthH + lowerH / 2, depth / 2 + 0.3]}
         material={materials.jaaliTerracotta}
         castShadow
       >
-        <boxGeometry args={[7.2, lowerH - 0.6, 0.38]} />
+        <boxGeometry args={[5.4, lowerH - 0.6, 0.38]} />
       </mesh>
       <mesh
-        position={[8.4, plinthH + lowerH + upperH / 2, depth / 2 - 0.8]}
+        position={[6.0, plinthH + lowerH + upperH / 2, depth / 2 - 0.8]}
         material={materials.jaaliTerracotta}
         castShadow
       >
-        <boxGeometry args={[5.4, upperH - 0.4, 0.36]} />
+        <boxGeometry args={[4.4, upperH - 0.4, 0.36]} />
       </mesh>
 
       {/* Open rooftop studio exhibition terrace pergola on the west stepped roof */}
-      <group position={[-9.4, plinthH + lowerH + 1.4, 0]}>
-        {[-1.8, 1.8].map((px) =>
-          [-5.5, 0, 5.5].map((pz) => (
+      <group position={[-7.0, plinthH + lowerH + 1.4, 0]}>
+        {[-1.4, 1.4].map((px) =>
+          [-4.2, 0, 4.2].map((pz) => (
             <mesh
               key={`${px}-${pz}`}
               position={[px, -0.35, pz]}
               material={materials.metalCharcoal}
               castShadow
             >
-              <boxGeometry args={[0.22, 2.2, 0.22]} />
+              <boxGeometry args={[0.2, 2.2, 0.2]} />
             </mesh>
           )),
         )}
-        {[-5.5, -3.5, -1.5, 0.5, 2.5, 4.5, 6].map((pz) => (
+        {[-4.2, -2.1, 0, 2.1, 4.2].map((pz) => (
           <mesh key={pz} position={[0, 0.85, pz]} material={materials.woodPergola} castShadow>
-            <boxGeometry args={[4.2, 0.16, 0.2]} />
+            <boxGeometry args={[3.4, 0.16, 0.2]} />
           </mesh>
         ))}
-        <mesh position={[-2.1, -0.9, 0]} material={materials.glassAtrium}>
+        <mesh position={[-1.6, -0.9, 0]} material={materials.glassAtrium}>
           <boxGeometry args={[0.1, 1.0, depth - 2.4]} />
         </mesh>
       </group>
 
-      {/* South-facing (Spine Boulevard) studio window wing */}
-      <group position={[5.2, 0, 0]}>
+      {/* South-facing studio window wing */}
+      <group position={[3.8, 0, 0]}>
         <FacadeWindowBand
-          width={11.5}
+          width={8.5}
           floorCount={2}
           floorHeight={floorHeight}
           baseY={plinthH}
           zOffset={depth / 2 + 0.05}
           facing="front"
-          mullionCount={4}
+          mullionCount={3}
           materials={materials}
         />
       </group>
@@ -171,14 +171,14 @@ export function ArchitectureBlock({
         />
       </group>
 
-      <group position={[2.4, 0, -0.35]}>
+      <group position={[1.8, 0, -0.3]}>
         <RooftopParapetAndUtilities
-          width={width - 4.8}
+          width={width - 3.6}
           depth={depth - 1.2}
           roofY={plinthH + lowerH + upperH}
           materials={materials}
           hasSolar
-          mumtyOffset={[4, 1.5]}
+          mumtyOffset={[2.8, 1.2]}
         />
       </group>
     </group>

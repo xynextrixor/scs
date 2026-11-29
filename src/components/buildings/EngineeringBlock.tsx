@@ -29,10 +29,10 @@ export function EngineeringBlock({
   const floors = 4;
   const plinthH = 0.8;
   const bodyH = floorHeight * floors;
-  const mainW = 38;
-  const mainD = 18;
+  const mainW = 36;
+  const mainD = 16;
   const wingH = floorHeight * 3;
-  const connectorZ = -13; // Meets AdminBlock at v=22 (local z=-26)
+  const connectorZ = -15; // Meets AdminBlock centered 30 units north along local -Z
 
   const fins = [-14, -10.5, -7, -3.5, 0, 3.5, 7, 10.5, 14];
 
@@ -160,10 +160,10 @@ export function EngineeringBlock({
       </group>
 
       {/* Twin West & East Courtyard Arcade Wings bridging Engineering to Admin & Library */}
-      {[-16, 16].map((wx) => (
+      {[-15, 15].map((wx) => (
         <group key={`conn-${wx}`} position={[wx, 0, connectorZ]}>
           <mesh position={[0, plinthH / 2, 0]} material={materials.granitePlinth} receiveShadow>
-            <boxGeometry args={[6.4, plinthH, 10.6]} />
+            <boxGeometry args={[6.2, plinthH, 14.6]} />
           </mesh>
           <mesh
             position={[0, plinthH + wingH / 2, 0]}
@@ -171,43 +171,43 @@ export function EngineeringBlock({
             castShadow
             receiveShadow
           >
-            <boxGeometry args={[6.0, wingH, 10.0]} />
+            <boxGeometry args={[5.8, wingH, 14.2]} />
           </mesh>
           {/* Terracotta cornice band */}
           <mesh position={[0, plinthH + wingH + 0.25, 0]} material={materials.terracotta} castShadow>
-            <boxGeometry args={[6.4, 0.5, 10.4]} />
+            <boxGeometry args={[6.2, 0.5, 14.6]} />
           </mesh>
           {/* Courtyard-facing arcade windows */}
           <FacadeWindowBand
-            width={7.4}
+            width={11.0}
             floorCount={3}
             floorHeight={floorHeight}
             baseY={plinthH}
-            zOffset={3.05}
+            zOffset={2.95}
             facing={wx < 0 ? 'right' : 'left'}
-            mullionCount={3}
+            mullionCount={4}
             chajjaDepth={0.45}
             materials={materials}
           />
           <FacadeWindowBand
-            width={7.4}
+            width={11.0}
             floorCount={3}
             floorHeight={floorHeight}
             baseY={plinthH}
-            zOffset={3.05}
+            zOffset={2.95}
             facing={wx < 0 ? 'left' : 'right'}
-            mullionCount={3}
+            mullionCount={4}
             chajjaDepth={0.45}
             materials={materials}
           />
         </group>
       ))}
 
-      {/* Central Landscaped Fountain Courtyard Quad between Admin & Engineering (v = 35) */}
+      {/* Central Landscaped Fountain Courtyard Quad between Admin & Engineering */}
       <group position={[0, 0.04, connectorZ]}>
         {/* Sandstone paved plaza */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[25.6, 16.4]} />
+          <planeGeometry args={[24.0, 14.6]} />
           <meshStandardMaterial color="#d2c3ad" roughness={0.86} />
         </mesh>
 

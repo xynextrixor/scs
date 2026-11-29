@@ -221,7 +221,7 @@ export function GardensAndTrees({
 
   return (
     <group name="campus-gardens-and-trees">
-      {/* === 1. CENTRAL LAWN & OCTAGONAL GAZEBO PAVILION / CAFÉ === */}
+      {/* === 1. CENTRAL LAWN & OCTAGONAL GAZEBO PAVILION / CAFÉ at (0, -32) === */}
       <group
         position={LANDMARK_POSITIONS.centralLawn}
         rotation={[0, GRID_ROT_Y, 0]}
@@ -231,30 +231,30 @@ export function GardensAndTrees({
         }}
       >
         {/* Lush emerald manicured Central Lawn pad */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.035, 0]} receiveShadow>
-          <planeGeometry args={[42, 22]} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-4, 0.035, 3]} receiveShadow>
+          <planeGeometry args={[30, 18]} />
           <meshStandardMaterial map={lawnTextures.lawnGrass} roughness={0.94} />
         </mesh>
 
         {/* Cross sandstone garden pathways with raised concrete curbs */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.052, 0]} receiveShadow>
-          <planeGeometry args={[38, 2.4]} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-2, 0.052, 0]} receiveShadow>
+          <planeGeometry args={[26, 2.4]} />
           <meshStandardMaterial map={lawnTextures.plazaPaver} roughness={0.86} />
         </mesh>
         {[-1.32, 1.32].map((cz) => (
-          <mesh key={cz} position={[0, 0.09, cz]} material={materials.concreteLight} castShadow receiveShadow>
-            <boxGeometry args={[38, 0.16, 0.24]} />
+          <mesh key={cz} position={[-2, 0.09, cz]} material={materials.concreteLight} castShadow receiveShadow>
+            <boxGeometry args={[26, 0.16, 0.24]} />
           </mesh>
         ))}
 
         {/* Ornamental floral planting beds flanking the Gazebo */}
-        {[-12, 12].map((fx) => (
+        {[-10, 9].map((fx) => (
           <group key={fx} position={[fx, 0, 0]}>
             <mesh position={[0, 0.16, 0]} material={materials.sandstone} receiveShadow>
-              <cylinderGeometry args={[3.2, 3.4, 0.32, 20]} />
+              <cylinderGeometry args={[2.6, 2.8, 0.32, 20]} />
             </mesh>
             <mesh position={[0, 0.36, 0]} castShadow>
-              <cylinderGeometry args={[2.75, 2.75, 0.16, 20]} />
+              <cylinderGeometry args={[2.2, 2.2, 0.16, 20]} />
               <meshStandardMaterial color="#d97706" roughness={0.85} />
             </mesh>
           </group>
@@ -264,14 +264,14 @@ export function GardensAndTrees({
         <group position={[0, 0, 0]}>
           {/* Octagonal raised plinth */}
           <mesh position={[0, 0.22, 0]} material={materials.sandstone} castShadow receiveShadow>
-            <cylinderGeometry args={[5.4, 5.8, 0.44, 8]} />
+            <cylinderGeometry args={[5.2, 5.6, 0.44, 8]} />
           </mesh>
           {/* Café enclosure core behind colonnade */}
           <mesh position={[0, 2.1, -0.5]} material={materials.stuccoWarmWhite} castShadow receiveShadow>
-            <cylinderGeometry args={[3.5, 3.5, 3.4, 8]} />
+            <cylinderGeometry args={[3.4, 3.4, 3.4, 8]} />
           </mesh>
           {/* Glazed café counter window facing South (+Z) */}
-          <mesh position={[0, 2.0, 2.95]} material={materials.glassAtrium}>
+          <mesh position={[0, 2.0, 2.9]} material={materials.glassAtrium}>
             <boxGeometry args={[3.6, 1.8, 0.16]} />
           </mesh>
           {/* 8 Slender Gazebo Columns */}
@@ -280,7 +280,7 @@ export function GardensAndTrees({
             return (
               <mesh
                 key={idx}
-                position={[Math.cos(ang) * 4.75, 2.15, Math.sin(ang) * 4.75]}
+                position={[Math.cos(ang) * 4.55, 2.15, Math.sin(ang) * 4.55]}
                 material={materials.stuccoWarmWhite}
                 castShadow
               >
@@ -290,10 +290,10 @@ export function GardensAndTrees({
           })}
           {/* Octagonal Fascia Ring & Pitched Terracotta Gazebo Roof */}
           <mesh position={[0, 4.05, 0]} material={materials.sandstone} castShadow>
-            <cylinderGeometry args={[5.6, 5.6, 0.42, 8]} />
+            <cylinderGeometry args={[5.4, 5.4, 0.42, 8]} />
           </mesh>
           <mesh position={[0, 5.45, 0]} material={materials.terracotta} castShadow>
-            <coneGeometry args={[5.8, 2.5, 8]} />
+            <coneGeometry args={[5.6, 2.5, 8]} />
           </mesh>
           <mesh position={[0, 6.85, 0]} material={materials.metalBronze} castShadow>
             <sphereGeometry args={[0.28, 12, 10]} />
@@ -304,7 +304,7 @@ export function GardensAndTrees({
             subtitle="SANSKAR STUDENT LOUNGE"
             width={4.6}
             height={0.78}
-            position={[0, 4.08, 5.32]}
+            position={[0, 4.08, 5.12]}
             bgColor="#292524"
             accentColor="#d97706"
           />
@@ -312,10 +312,10 @@ export function GardensAndTrees({
 
         {/* Garden Timber Benches */}
         {[
-          [-6.8, 6.2, 0],
-          [6.8, 6.2, 0],
-          [-6.8, -6.2, Math.PI],
-          [6.8, -6.2, Math.PI],
+          [-6.2, 6.0, 0],
+          [6.2, 6.0, 0],
+          [-6.2, -5.8, Math.PI],
+          [6.2, -5.8, Math.PI],
         ].map(([bx, bz, rot], idx) => (
           <group key={idx} position={[bx, 0, bz]} rotation={[0, rot, 0]}>
             <mesh position={[0, 0.44, 0]} material={materials.woodPergola} castShadow>
@@ -331,7 +331,7 @@ export function GardensAndTrees({
         ))}
       </group>
 
-      {/* === 2. EXHIBITION / EVENT GROUND (Southeast Cultural Lawn) === */}
+      {/* === 2. EXHIBITION / EVENT GROUND at (58, 0, 38) (width: 32, depth: 36, rotated -28°) === */}
       <group
         position={LANDMARK_POSITIONS.exhibition}
         rotation={[0, GRID_ROT_Y, 0]}
@@ -340,45 +340,45 @@ export function GardensAndTrees({
           onSelectExhibition?.();
         }}
       >
-        {/* Landscaped Exhibition Meadow */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.036, 0]} receiveShadow>
-          <planeGeometry args={[32, 38]} />
+        {/* Landscaped Exhibition Meadow (32 x 34 open green lawn south of Pharmacy blocks) */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[1, 0.036, 1]} receiveShadow>
+          <planeGeometry args={[32, 34]} />
           <meshStandardMaterial map={lawnTextures.lawnGrass} roughness={0.94} />
         </mesh>
 
         {/* Central Paved Gathering Plaza */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.052, 2]} receiveShadow>
-          <planeGeometry args={[20, 24]} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[1, 0.052, 2]} receiveShadow>
+          <planeGeometry args={[18, 22]} />
           <meshStandardMaterial map={lawnTextures.plazaPaver} roughness={0.86} />
         </mesh>
 
-        {/* Raised Cultural & Exhibition Stage Platform (North end of Event Ground) */}
-        <group position={[0, 0, -12.5]}>
+        {/* Raised Cultural & Exhibition Stage Platform (South-East end of Event Ground) */}
+        <group position={[1, 0, 12.5]} rotation={[0, Math.PI, 0]}>
           <mesh position={[0, 0.5, 0]} material={materials.sandstone} castShadow receiveShadow>
-            <boxGeometry args={[14, 1.0, 5.5]} />
+            <boxGeometry args={[14, 1.0, 5.2]} />
           </mesh>
-          <mesh position={[0, 2.7, -2.4]} material={materials.stuccoWarmWhite} castShadow>
+          <mesh position={[0, 2.7, -2.2]} material={materials.stuccoWarmWhite} castShadow>
             <boxGeometry args={[13.2, 3.6, 0.45]} />
           </mesh>
-          <mesh position={[0, 4.65, -0.4]} material={materials.terracotta} castShadow>
-            <boxGeometry args={[14.4, 0.34, 4.8]} />
+          <mesh position={[0, 4.65, -0.3]} material={materials.terracotta} castShadow>
+            <boxGeometry args={[14.4, 0.34, 4.6]} />
           </mesh>
           <FasciaSignPlaque
             title="EXHIBITION & EVENT GROUND"
             subtitle="SANSKAR CULTURAL & FEST STAGE"
             width={10.2}
             height={1.15}
-            position={[0, 3.2, -2.14]}
+            position={[0, 3.2, -1.94]}
             bgColor="#1e293b"
             accentColor="#c26538"
           />
         </group>
 
         {/* Twin White Peaked Exhibition Pavilion Canopies */}
-        {[-6.2, 6.2].map((tx) => (
-          <group key={tx} position={[tx, 0, 8.5]}>
-            {[-2.4, 2.4].map((px) =>
-              [-2.4, 2.4].map((pz) => (
+        {[-5.5, 7.5].map((tx) => (
+          <group key={tx} position={[tx, 0, -4.5]}>
+            {[-2.2, 2.2].map((px) =>
+              [-2.2, 2.2].map((pz) => (
                 <mesh
                   key={`${px}-${pz}`}
                   position={[px, 1.5, pz]}
@@ -390,7 +390,7 @@ export function GardensAndTrees({
               )),
             )}
             <mesh position={[0, 3.7, 0]} castShadow receiveShadow>
-              <coneGeometry args={[3.9, 1.8, 4]} />
+              <coneGeometry args={[3.6, 1.7, 4]} />
               <meshStandardMaterial color="#f8fafc" roughness={0.72} />
             </mesh>
           </group>

@@ -125,37 +125,36 @@ export function MainEntranceGate({
             </mesh>
           </group>
         ))}
-      </group>
-
-      {/* Inner Security Guard Cabin stationed on west flank of Entrance Boulevard */}
-      <group position={[-58.5, 0, -71]} rotation={[0, 0, 0]}>
-        <mesh position={[0, 0.22, 0]} material={materials.granitePlinth} receiveShadow>
-          <boxGeometry args={[5.4, 0.44, 4.6]} />
-        </mesh>
-        <mesh position={[0, 1.75, 0]} material={materials.stuccoCream} castShadow receiveShadow>
-          <boxGeometry args={[4.8, 2.7, 4.0]} />
-        </mesh>
-        {/* Observation windows facing highway & road */}
-        <mesh position={[0, 1.95, -2.02]} material={materials.glassAtrium}>
-          <boxGeometry args={[2.6, 1.1, 0.1]} />
-        </mesh>
-        <mesh position={[2.42, 1.95, -1.1]} material={materials.glassAtrium}>
-          <boxGeometry args={[0.1, 1.1, 1.2]} />
-        </mesh>
-        {/* Overhanging modern terracotta sun roof */}
-        <mesh position={[0, 3.25, 0]} material={materials.terracotta} castShadow>
-          <boxGeometry args={[5.8, 0.34, 5.0]} />
-        </mesh>
-        <FasciaSignPlaque
-          title="SECURITY"
-          subtitle="MAIN GATE · CABIN"
-          width={3.2}
-          height={0.7}
-          position={[2.92, 3.25, 0]}
-          rotationY={Math.PI / 2}
-          bgColor="#1e293b"
-          accentColor="#d97706"
-        />
+        {/* Inner Security Guard Cabin stationed flush on inner west flank of Entrance Boulevard */}
+        <group position={[-7.8, 0, 6.2]} rotation={[0, 0, 0]}>
+          <mesh position={[0, 0.22, 0]} material={materials.granitePlinth} receiveShadow>
+            <boxGeometry args={[5.4, 0.44, 4.6]} />
+          </mesh>
+          <mesh position={[0, 1.75, 0]} material={materials.stuccoCream} castShadow receiveShadow>
+            <boxGeometry args={[4.8, 2.7, 4.0]} />
+          </mesh>
+          {/* Observation windows facing highway & road */}
+          <mesh position={[0, 1.95, -2.02]} material={materials.glassAtrium}>
+            <boxGeometry args={[2.6, 1.1, 0.1]} />
+          </mesh>
+          <mesh position={[2.42, 1.95, -1.1]} material={materials.glassAtrium}>
+            <boxGeometry args={[0.1, 1.1, 1.2]} />
+          </mesh>
+          {/* Overhanging modern terracotta sun roof */}
+          <mesh position={[0, 3.25, 0]} material={materials.terracotta} castShadow receiveShadow>
+            <boxGeometry args={[5.8, 0.34, 5.0]} />
+          </mesh>
+          <FasciaSignPlaque
+            title="SECURITY"
+            subtitle="MAIN GATE · CABIN"
+            width={3.2}
+            height={0.7}
+            position={[2.92, 3.25, 0]}
+            rotationY={Math.PI / 2}
+            bgColor="#1e293b"
+            accentColor="#d97706"
+          />
+        </group>
       </group>
     </group>
   );
